@@ -1,0 +1,14 @@
+name = "newsnow"
+pages_build_output_dir = "dist/output/public"
+compatibility_date = "2024-10-03"
+
+[[d1_databases]]
+binding = "NEWSNOW_DB"
+database_name = "newsnow"
+database_id = "49266ade-d780-4bfb-b6ce-11904eb06a43"
+
+
+
+
+
+
