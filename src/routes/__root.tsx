@@ -58,7 +58,7 @@ function RootComponent() {
           "lg:(min-h-[calc(100vh-194px)])",
         ])}
         >
-          <Outlet />
+          <h1 className="sr-only">NewsNow 全网热榜聚合</h1><p className="sr-only">NewsNow 实时汇总淘宝·天猫、百度热搜、微博、知乎、哔哩哔哩、抖音等 40+ 平台热榜，每几分钟更新，免费无需登录。</p><Outlet />
         </main>
         <footer className="py-6 flex flex-col items-center justify-center text-sm text-neutral-500 font-mono">
           <Footer />
