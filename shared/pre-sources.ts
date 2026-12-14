@@ -376,6 +376,16 @@ export const originSources = {
     home: "https://www.ghxi.com/",
     disable: true,
   },
+  "taobao": {
+    name: "淘宝·天猫",
+    title: "热销总榜",
+    column: "china",
+    color: "orange",
+    type: "hottest",
+    interval: Time.Common,
+    home: "https://www.taobao.com",
+    desc: "淘宝·天猫热销总榜，券后价以淘宝页面为准",
+  },
   "smzdm": {
     name: "什么值得买",
     column: "china",
