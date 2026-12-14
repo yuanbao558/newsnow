@@ -42,7 +42,7 @@ function getSortedSourceIds(type: "hottest" | "realtime") {
   return typeSafeObjectEntries(sources)
     .filter(([, v]) => v.type === type && !v.redirect)
     .map(([k]) => k)
-    .sort((m, n) => m.localeCompare(n))
+    .sort((m, n) => (m === "taobao" ? -1 : n === "taobao" ? 1 : m.localeCompare(n)))
 }
 
 export const metadata: Metadata = typeSafeObjectFromEntries(typeSafeObjectEntries(columns).map(([k, v]) => {
