@@ -163,7 +163,7 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         defer
       >
         <div className={$("transition-opacity-500", isFetching && "op-20")}>
-          {!!data?.items?.length && (sources[id].type === "hottest" ? <NewsListHot items={data.items} /> : <NewsListTimeLine items={data.items} />)}
+          {!!data?.items?.length && (sources[id].type === "hottest" ? <NewsListHot id={id} items={data.items} /> : <NewsListTimeLine items={data.items} />)}
         </div>
       </OverlayScrollbar>
     </>
@@ -226,7 +226,7 @@ function NewsUpdatedTime({ date }: { date: string | number }) {
   const relativeTime = useRelativeTime(date)
   return <>{relativeTime}</>
 }
-function NewsListHot({ items }: { items: NewsItem[] }) {
+function NewsListHot({ id, items }: { id: SourceID, items: NewsItem[] }) {
   const { width } = useWindowSize()
   return (
     <ol className="flex flex-col gap-2">
@@ -245,14 +245,27 @@ function NewsListHot({ items }: { items: NewsItem[] }) {
             {i + 1}
           </span>
           {!!item.extra?.diff && <DiffNumber diff={item.extra.diff} />}
-          <span className="self-start line-height-none">
-            <span className="mr-2 text-base">
-              {item.title}
-            </span>
-            <span className="text-xs text-neutral-400/80 truncate align-middle">
-              <ExtraInfo item={item} />
-            </span>
-          </span>
+          {id === "taobao"
+            ? (
+                <>
+                  <span className="self-start line-height-none flex-1">
+                    <span className="text-base">{item.title}</span>
+                  </span>
+                  <span className="self-start text-sm text-neutral-500 whitespace-nowrap pl-2">
+                    <ExtraInfo item={item} />
+                  </span>
+                </>
+              )
+            : (
+                <span className="self-start line-height-none">
+                  <span className="mr-2 text-base">
+                    {item.title}
+                  </span>
+                  <span className="text-xs text-neutral-400/80 truncate align-middle">
+                    <ExtraInfo item={item} />
+                  </span>
+                </span>
+              )}
         </a>
       ))}
     </ol>
