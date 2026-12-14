@@ -63,7 +63,7 @@ function NewsCard({ id, setHandleRef }: NewsCardProps) {
         const jwt = safeParseString(localStorage.getItem("jwt"))
         if (jwt) headers.Authorization = `Bearer ${jwt}`
         refetchSources.delete(id)
-      } else if (cacheSources.has(id)) {
+      } else if (cacheSources.has(id) && Date.now() - Number(cacheSources.get(id)!.updatedTime) < sources[id].interval) {
         // wait animation
         await delay(200)
         return cacheSources.get(id)
