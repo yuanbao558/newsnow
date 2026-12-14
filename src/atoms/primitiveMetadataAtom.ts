@@ -43,7 +43,11 @@ export function preprocessMetadata(target: PrimitiveMetadata) {
         typeSafeObjectEntries(target.data)
           .filter(([id]) => initialMetadata[id])
           .map(([id, s]) => {
-            if (id === "focus") return [id, s.filter(k => sources[k]).map(k => sources[k].redirect ?? k)]
+            if (id === "focus") {
+              const focus = s.filter(k => sources[k]).map(k => sources[k].redirect ?? k)
+              // 淘宝·天猫推广栏目固定在第一栏
+              return [id, focus.length ? ["taobao" as SourceID, ...focus.filter(k => k !== "taobao")] : focus]
+            }
             return [id, initialMetadata[id]]
           }),
       ),
