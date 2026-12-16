@@ -149,3 +149,44 @@ try {
 } catch {
   consola.error("Failed to generate updated-sources.ts")
 }
+
+try {
+  // Sitemap: homepage + one server-rendered /hot/<id> page per displayable
+  // source (redirect aliases excluded). freebuf is excluded for now: its
+  // origin is WAF-blocked from Cloudflare, so its page would stay empty.
+  const SITE_ORIGIN = "https://news.tongxiaogujin.top"
+  const MAIN_SOURCE_IDS = new Set([
+    "taobao", "weibo", "zhihu", "baidu", "douyin", "bilibili-hot-search",
+    "toutiao", "tieba", "cls-telegraph", "github-trending-today",
+  ])
+  const EXCLUDED_SOURCE_IDS = new Set(["freebuf"])
+  const lastmod = new Date().toISOString().slice(0, 10)
+  const urls = [
+    { loc: `${SITE_ORIGIN}/`, changefreq: "always", priority: "1.0" },
+    ...Object.entries(sources)
+      .filter(([id, v]) => !v.redirect && !EXCLUDED_SOURCE_IDS.has(id))
+      .map(([id, v]) => ({
+        loc: `${SITE_ORIGIN}/hot/${id}`,
+        changefreq: v.type === "realtime" ? "hourly" : "daily",
+        priority: MAIN_SOURCE_IDS.has(id) ? "0.8" : id.includes("-") ? "0.6" : "0.7",
+      })),
+  ]
+  const sitemap = [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+    ...urls.map(u => [
+      `  <url>`,
+      `    <loc>${u.loc}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      `    <changefreq>${u.changefreq}</changefreq>`,
+      `    <priority>${u.priority}</priority>`,
+      `  </url>`,
+    ].join("\n")),
+    `</urlset>`,
+    ``,
+  ].join("\n")
+  writeFileSync(join(projectDir, "./public/sitemap.xml"), sitemap)
+  consola.info(`Generated sitemap.xml (${urls.length} urls)`)
+} catch {
+  consola.error("Failed to generate sitemap.xml")
+}

@@ -43,6 +43,15 @@ if (process.env.VERCEL) {
   // }
 } else if (process.env.CF_PAGES) {
   nitroOption.preset = "cloudflare-pages"
+  // vite-plugin-with-nitro defaults _routes.json include to ["/api/*"];
+  // defu merges arrays, so this adds the SSR column pages.
+  nitroOption.cloudflare = {
+    pages: {
+      routes: {
+        include: ["/hot/*"],
+      },
+    },
+  }
   nitroOption.unenv = {
     alias: {
       "safer-buffer": "node:buffer",

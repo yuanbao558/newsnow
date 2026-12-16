@@ -37,7 +37,7 @@ const pwaOption: Partial<VitePWAOptions> = {
     ],
   },
   workbox: {
-    navigateFallbackDenylist: [/^\/api/, /\.(?:png|jpe?g|svg|ico|txt|xml|webmanifest)$/],
+    navigateFallbackDenylist: [/^\/api/, /^\/hot\//, /\.(?:png|jpe?g|svg|ico|txt|xml|webmanifest)$/],
     // sw.js 是旧版本的自销毁 SW，必须始终从网络获取，不能被预缓存
     globIgnores: ["**/sw.js"],
   },

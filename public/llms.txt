@@ -4,6 +4,17 @@
 
 ## 主要页面
 - [首页（最热）](https://news.tongxiaogujin.top/)：全网各平台热榜聚合，含淘宝·天猫热销总榜、百度热搜、微博、知乎、B站、抖音等栏目
+- [淘宝·天猫热销总榜](https://news.tongxiaogujin.top/hot/taobao)
+- [微博实时热搜](https://news.tongxiaogujin.top/hot/weibo)
+- [知乎热榜](https://news.tongxiaogujin.top/hot/zhihu)
+- [百度热搜](https://news.tongxiaogujin.top/hot/baidu)
+- [抖音热榜](https://news.tongxiaogujin.top/hot/douyin)
+- [哔哩哔哩热搜](https://news.tongxiaogujin.top/hot/bilibili-hot-search)
+- [今日头条热榜](https://news.tongxiaogujin.top/hot/toutiao)
+- [贴吧热议](https://news.tongxiaogujin.top/hot/tieba)
+- [财联社电报](https://news.tongxiaogujin.top/hot/cls-telegraph)
+- [Github Trending Today](https://news.tongxiaogujin.top/hot/github-trending-today)
+- 每个栏目都有独立榜单页，URL 形式为 https://news.tongxiaogujin.top/hot/<栏目id>，完整清单见 sitemap
 - [sitemap](https://news.tongxiaogujin.top/sitemap.xml)
 
 ## 说明
