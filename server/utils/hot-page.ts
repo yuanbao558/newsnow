@@ -2,8 +2,30 @@ import type { NewsItem, Source, SourceID } from "@shared/types"
 
 export const SITE_ORIGIN = "https://news.tongxiaogujin.top"
 
+/** Owner's external accounts, listed in every footer (real profile URLs). */
+export const EXTERNAL_LINKS = [
+  { label: "X（@yunyun243263）", href: "https://x.com/yunyun243263" },
+  { label: "GitHub（yuanbao558）", href: "https://github.com/yuanbao558" },
+  { label: "YouTube（@tyre-n6x）", href: "https://www.youtube.com/@tyre-n6x" },
+] as const
+
+export function externalLinksHtml(): string {
+  const links = EXTERNAL_LINKS
+    .map(link => `<a href="${link.href}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`)
+    .join("\n        ")
+  return `<p>站长外围账号：</p>\n      <div class="links">\n        ${links}\n      </div>`
+}
+
+const COLUMN_LABELS: Record<string, string> = {
+  china: "国内",
+  world: "国际",
+  tech: "科技",
+  finance: "财经",
+  sports: "体育",
+}
+
 /** Main columns linked from every /hot page footer (filtered against live sources). */
-const MAIN_SOURCE_IDS = [
+export const MAIN_SOURCE_IDS = [
   "taobao",
   "weibo",
   "zhihu",
@@ -59,6 +81,20 @@ const STYLE = `
   footer { margin-top: 40px; font-size: 14px; opacity: .85; }
   footer .links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 16px; }
   .empty { padding: 24px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
+  section.about { margin-top: 32px; font-size: 15px; }
+  section.about h2 { font-size: 20px; margin: 0 0 8px; }
+  section.about ul { margin: 0; padding-left: 20px; opacity: .9; }
+  .snapshot { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #f3e9ea; line-height: 1.6; }
+  .snapshot a { color: #f3e9ea; text-decoration: none; }
+  .snapshot a:hover { text-decoration: underline; }
+  .snapshot h1 { font-size: 28px; margin: 0 0 8px; }
+  .snapshot .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px; }
+  .snapshot section { background: rgba(255,255,255,.05); border-radius: 16px; padding: 16px; }
+  .snapshot h2 { font-size: 18px; margin: 0 0 10px; }
+  .snapshot ol { margin: 0; padding-left: 22px; }
+  .snapshot li { margin-bottom: 6px; }
+  .snapshot footer { margin-top: 32px; font-size: 14px; opacity: .85; }
+  .snapshot footer .links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 16px; }
 `
 
 function mainLinks(currentId?: SourceID): string {
@@ -124,6 +160,26 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
     ? ` · <a href="${escapeHtml(source.home)}" target="_blank" rel="noopener">${escapeHtml(source.name)}官网</a>`
     : ""
 
+  // Entity info (step 7): what this column is, where data comes from, how
+  // often it refreshes. All values come from shared/sources.json metadata.
+  const columnLabel = source.column ? COLUMN_LABELS[source.column] : undefined
+  const typeLabel = source.type === "realtime"
+    ? "实时资讯流（按发布时间滚动更新）"
+    : source.type === "hottest"
+      ? "热度榜单（按平台热度排名）"
+      : "榜单（按平台排序）"
+  const intervalMinutes = Math.round(source.interval / 60000)
+  const aboutHtml = `
+    <section class="about">
+      <h2>关于${escapeHtml(label)}</h2>
+      <ul>
+        <li>栏目：${escapeHtml(label)}${columnLabel ? `，属于 NewsNow「${columnLabel}」分类` : ""}，${typeLabel}。</li>
+        <li>来源：标题与热度来自${escapeHtml(source.name)}公开榜单${source.home ? `（<a href="${escapeHtml(source.home)}" target="_blank" rel="noopener">${escapeHtml(source.name)}官网</a>）` : ""}，点击标题跳转原文，版权归原平台所有。</li>
+        <li>更新频率：约每 ${intervalMinutes} 分钟刷新一次，本页数据更新于 ${updatedText}（北京时间）。</li>
+        <li>聚合方式：NewsNow 全网热榜聚合站免费、无需登录查看，<a href="/">回首页看全部栏目</a>。</li>
+      </ul>
+    </section>`
+
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -149,10 +205,12 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
     <h1>${escapeHtml(label)}</h1>
     <p class="meta">数据更新于 ${updatedText}（北京时间）· 标题版权归原平台所有，点击跳转原文${homeLink}</p>
     ${listHtml}
+    ${aboutHtml}
     <footer>
       <p><a href="/">在 NewsNow 打开完整榜单</a></p>
       <p>其他热门栏目：</p>
       ${mainLinks(id)}
+      ${externalLinksHtml()}
     </footer>
   </main>
 </body>
@@ -177,8 +235,55 @@ export function renderHotNotFound(): string {
     <footer>
       <p>热门栏目：</p>
       ${mainLinks()}
+      ${externalLinksHtml()}
     </footer>
   </main>
 </body>
 </html>`
+}
+
+export interface HomeSection {
+  id: SourceID
+  items: NewsItem[]
+  updatedTime: number
+}
+
+/**
+ * Server-rendered homepage snapshot injected into #app before the SPA bundle
+ * loads (step 4). Crawlers and no-JS clients read real hot-list titles;
+ * React replaces this markup on mount, so interactive behaviour is unchanged.
+ */
+export function renderHomeSnapshot(sections: HomeSection[]): string {
+  const latest = sections.reduce((max, s) => Math.max(max, s.updatedTime), 0)
+  const updatedText = latest ? formatTime(latest) : ""
+  const sectionsHtml = sections
+    .filter(section => section.items.length)
+    .map((section) => {
+      const label = sourceLabel(sources[section.id])
+      const items = section.items.slice(0, 10).map(item =>
+        `          <li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a></li>`,
+      ).join("\n")
+      return `      <section>
+        <h2><a href="/hot/${section.id}">${escapeHtml(label)}</a></h2>
+        <ol>
+${items}
+        </ol>
+        <p><a href="/hot/${section.id}">查看${escapeHtml(label)}完整榜单</a></p>
+      </section>`
+    }).join("\n")
+
+  return `<div class="snapshot">
+    <style>${STYLE}</style>
+    <h1>NewsNow 全网热榜聚合</h1>
+    <p>NewsNow 是全网热点聚合站，实时汇总淘宝·天猫、百度热搜、微博、知乎、哔哩哔哩、抖音等 40+ 平台热榜，每几分钟更新，免费无需登录。${updatedText ? `本页数据更新于 ${updatedText}（北京时间）。` : ""}</p>
+    <nav aria-label="热门栏目">
+      ${mainLinks()}
+    </nav>
+    <div class="grid">
+${sectionsHtml}
+    </div>
+    <footer>
+      ${externalLinksHtml()}
+    </footer>
+  </div>`
 }

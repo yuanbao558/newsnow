@@ -15,14 +15,14 @@ const router = createRouter({
 
 const rootElement = document.getElementById("app")!
 
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  root.render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-}
+// #app may contain the server-rendered homepage snapshot (GET / SSR);
+// createRoot replaces it on mount, so always render.
+const root = ReactDOM.createRoot(rootElement)
+root.render(
+  <QueryClientProvider client={queryClient}>
+    <RouterProvider router={router} />
+  </QueryClientProvider>,
+)
 
 declare module "@tanstack/react-router" {
   interface Register {
