@@ -13,7 +13,7 @@ export function externalLinksHtml(): string {
   const links = EXTERNAL_LINKS
     .map(link => `<a href="${link.href}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`)
     .join("\n        ")
-  return `<p>站长外围账号：</p>\n      <div class="links">\n        ${links}\n      </div>`
+  return `<p><a href="/about">关于 NewsNow</a></p>\n      <p>站长外围账号：</p>\n      <div class="links">\n        ${links}\n      </div>`
 }
 
 const COLUMN_LABELS: Record<string, string> = {
