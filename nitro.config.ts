@@ -49,7 +49,7 @@ if (process.env.VERCEL) {
   nitroOption.cloudflare = {
     pages: {
       routes: {
-        include: ["/hot/*", "/"],
+        include: ["/hot/*", "/", "/about"],
       },
     },
   }
