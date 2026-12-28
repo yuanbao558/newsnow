@@ -4,6 +4,7 @@
 
 ## 主要页面
 - [首页（最热）](https://news.tongxiaogujin.top/)：全网各平台热榜聚合，含淘宝·天猫热销总榜、百度热搜、微博、知乎、B站、抖音等栏目
+- [关于 NewsNow](https://news.tongxiaogujin.top/about)：NewsNow（news.tongxiaogujin.top）是全网热点聚合站，实时汇总淘宝·天猫、百度热搜、微博、知乎、哔哩哔哩、抖音等 40+ 平台热榜，每几分钟更新，免费无需登录。
 - [淘宝·天猫热销总榜](https://news.tongxiaogujin.top/hot/taobao)
 - [微博实时热搜](https://news.tongxiaogujin.top/hot/weibo)
 - [知乎热榜](https://news.tongxiaogujin.top/hot/zhihu)
