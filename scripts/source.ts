@@ -163,6 +163,7 @@ try {
   const lastmod = new Date().toISOString().slice(0, 10)
   const urls = [
     { loc: `${SITE_ORIGIN}/`, changefreq: "always", priority: "1.0" },
+    { loc: `${SITE_ORIGIN}/about`, changefreq: "monthly", priority: "0.9" },
     ...Object.entries(sources)
       .filter(([id, v]) => !v.redirect && !EXCLUDED_SOURCE_IDS.has(id))
       .map(([id, v]) => ({
