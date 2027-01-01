@@ -37,10 +37,10 @@ const pwaOption: Partial<VitePWAOptions> = {
     ],
   },
   workbox: {
-    // "/" is server-rendered with a fresh hot-list snapshot; the SW must
-    // not answer homepage navigations with the precached empty shell.
+    // "/" and "/about" are server-rendered; the SW must not answer those
+    // navigations with the precached SPA shell (which would redirect /about to /).
     // Other SPA routes still fall back to the precached index.html.
-    navigateFallbackDenylist: [/^\/$/, /^\/api/, /^\/hot\//, /\.(?:png|jpe?g|svg|ico|txt|xml|webmanifest)$/],
+    navigateFallbackDenylist: [/^\/$/, /^\/about\/?$/, /^\/api/, /^\/hot\//, /\.(?:png|jpe?g|svg|ico|txt|xml|webmanifest)$/],
     // sw.js 是旧版本的自销毁 SW，必须始终从网络获取，不能被预缓存
     globIgnores: ["**/sw.js"],
   },

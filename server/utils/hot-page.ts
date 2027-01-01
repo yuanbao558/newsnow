@@ -24,9 +24,22 @@ const COLUMN_LABELS: Record<string, string> = {
   sports: "体育",
 }
 
-/** Main columns linked from every /hot page footer (filtered against live sources). */
-export const MAIN_SOURCE_IDS = [
+const COLUMN_ORDER = ["china", "tech", "finance", "world", "sports"] as const
+
+/** Sources excluded from sitemap / indexable directory (WAF-blocked, anti-bot empty, or wx-filed affiliate test). */
+export const EXCLUDED_SEO_SOURCE_IDS = new Set<SourceID>([
+  "freebuf",
+  "pcbeta-windows11",
   "taobao",
+])
+
+/** Sources whose outbound links are commercial/affiliate links requiring rel="sponsored nofollow". */
+export const AFFILIATE_SOURCE_IDS = new Set<SourceID>([
+  "taobao",
+])
+
+/** Main columns linked from every /hot page footer and homepage SSR snapshot (filtered against live sources). */
+export const MAIN_SOURCE_IDS = [
   "weibo",
   "zhihu",
   "baidu",
@@ -36,6 +49,7 @@ export const MAIN_SOURCE_IDS = [
   "tieba",
   "cls-telegraph",
   "github-trending-today",
+  "hackernews",
 ] as SourceID[]
 
 export function escapeHtml(value: string): string {
@@ -95,14 +109,63 @@ const STYLE = `
   .snapshot li { margin-bottom: 6px; }
   .snapshot footer { margin-top: 32px; font-size: 14px; opacity: .85; }
   .snapshot footer .links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 16px; }
+  section.directory { margin-top: 32px; font-size: 14px; }
+  section.directory h2 { font-size: 20px; margin: 0 0 12px; }
+  section.directory h3 { font-size: 15px; margin: 14px 0 6px; opacity: .8; }
+  section.directory .links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 10px; }
 `
 
 function mainLinks(currentId?: SourceID): string {
   const links = MAIN_SOURCE_IDS
-    .filter(id => id !== currentId && sources[id] && !sources[id].redirect)
+    .filter(id => id !== currentId && sources[id] && !sources[id].redirect && !EXCLUDED_SEO_SOURCE_IDS.has(id))
     .map(id => `<a href="/hot/${id}">${escapeHtml(sourceLabel(sources[id]))}</a>`)
     .join("\n        ")
   return `<div class="links">\n        ${links}\n      </div>`
+}
+
+function siblingLinksHtml(currentId: SourceID): string {
+  const column = sources[currentId]?.column
+  if (!column) return ""
+  const siblings = (Object.entries(sources) as [SourceID, Source][])
+    .filter(([id, s]) => id !== currentId && !s.redirect && !EXCLUDED_SEO_SOURCE_IDS.has(id) && s.column === column)
+    .map(([id, s]) => `<a href="/hot/${id}">${escapeHtml(sourceLabel(s))}</a>`)
+  if (!siblings.length) return ""
+  const label = COLUMN_LABELS[column] ?? column
+  return `<p>同分类「${escapeHtml(label)}」栏目：</p>\n      <div class="links">\n        ${siblings.join("\n        ")}\n      </div>`
+}
+
+/**
+ * Categorized directory of all active indexable /hot/<id> pages so crawlers
+ * and users can reach every column without orphan pages.
+ */
+export function allColumnsIndexHtml(currentId?: SourceID): string {
+  const active = (Object.entries(sources) as [SourceID, Source][])
+    .filter(([id, s]) => id !== currentId && !s.redirect && !EXCLUDED_SEO_SOURCE_IDS.has(id))
+
+  const groups = new Map<string, [SourceID, Source][]>()
+  for (const col of COLUMN_ORDER) groups.set(col, [])
+  groups.set("other", [])
+
+  for (const entry of active) {
+    const col = entry[1].column && groups.has(entry[1].column) ? entry[1].column : "other"
+    groups.get(col)!.push(entry)
+  }
+
+  const blocks = [...groups.entries()]
+    .filter(([, list]) => list.length > 0)
+    .map(([col, list]) => {
+      const heading = COLUMN_LABELS[col] ?? "其他"
+      const links = list
+        .map(([id, s]) => `<a href="/hot/${id}">${escapeHtml(sourceLabel(s))}</a>`)
+        .join("\n        ")
+      return `      <h3>${escapeHtml(heading)}（${list.length}）</h3>\n      <div class="links">\n        ${links}\n      </div>`
+    })
+    .join("\n")
+
+  return `<section class="directory" aria-label="全部栏目目录">
+      <h2>全部热点栏目（按分类）</h2>
+${blocks}
+    </section>`
 }
 
 export interface HotPageData {
@@ -147,13 +210,20 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
   // Escape </script> breakouts inside JSON-LD string values.
   const jsonLd = (obj: unknown) => JSON.stringify(obj).replaceAll("<", "\\u003c")
 
+  const itemRel = AFFILIATE_SOURCE_IDS.has(id)
+    ? "sponsored nofollow noopener noreferrer"
+    : "noopener"
+  const robotsMeta = (items.length === 0 || EXCLUDED_SEO_SOURCE_IDS.has(id))
+    ? "noindex, follow"
+    : "index, follow"
+
   const listHtml = items.length
     ? `<ol class="items">\n${items.map((item) => {
-        const info = typeof item.extra?.info === "string" && item.extra.info
-          ? `<span class="info">${escapeHtml(item.extra.info)}</span>`
-          : ""
-        return `      <li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>${info}</li>`
-      }).join("\n")}\n    </ol>`
+      const info = typeof item.extra?.info === "string" && item.extra.info
+        ? `<span class="info">${escapeHtml(item.extra.info)}</span>`
+        : ""
+      return `      <li><a href="${escapeHtml(item.url)}" target="_blank" rel="${itemRel}">${escapeHtml(item.title)}</a>${info}</li>`
+    }).join("\n")}\n    </ol>`
     : `<p class="empty">数据更新中，请稍后刷新，或<a href="/">回首页查看其他栏目</a>。</p>`
 
   const homeLink = source.home
@@ -187,6 +257,7 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(pageTitle)}</title>
   <meta name="description" content="${escapeHtml(description)}">
+  <meta name="robots" content="${robotsMeta}">
   <link rel="canonical" href="${canonical}">
   <meta property="og:title" content="${escapeHtml(pageTitle)}">
   <meta property="og:description" content="${escapeHtml(description)}">
@@ -208,6 +279,7 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
     ${aboutHtml}
     <footer>
       <p><a href="/">在 NewsNow 打开完整榜单</a></p>
+      ${siblingLinksHtml(id)}
       <p>其他热门栏目：</p>
       ${mainLinks(id)}
       ${externalLinksHtml()}
@@ -260,8 +332,11 @@ export function renderHomeSnapshot(sections: HomeSection[]): string {
     .filter(section => section.items.length)
     .map((section) => {
       const label = sourceLabel(sources[section.id])
+      const itemRel = AFFILIATE_SOURCE_IDS.has(section.id)
+        ? "sponsored nofollow noopener noreferrer"
+        : "noopener"
       const items = section.items.slice(0, 10).map(item =>
-        `          <li><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a></li>`,
+        `          <li><a href="${escapeHtml(item.url)}" target="_blank" rel="${itemRel}">${escapeHtml(item.title)}</a></li>`,
       ).join("\n")
       return `      <section>
         <h2><a href="/hot/${section.id}">${escapeHtml(label)}</a></h2>
@@ -270,18 +345,20 @@ ${items}
         </ol>
         <p><a href="/hot/${section.id}">查看${escapeHtml(label)}完整榜单</a></p>
       </section>`
-    }).join("\n")
+    })
+    .join("\n")
 
   return `<div class="snapshot">
     <style>${STYLE}</style>
     <h1>NewsNow 全网热榜聚合</h1>
-    <p>NewsNow 是全网热点聚合站，实时汇总淘宝·天猫、百度热搜、微博、知乎、哔哩哔哩、抖音等 40+ 平台热榜，每几分钟更新，免费无需登录。${updatedText ? `本页数据更新于 ${updatedText}（北京时间）。` : ""}</p>
+    <p>NewsNow 是全网热点聚合站，实时汇总微博实时热搜、知乎热榜、百度热搜、抖音热榜、哔哩哔哩热搜、财联社电报等 40+ 平台热榜，每几分钟更新，免费无需登录。${updatedText ? `本页数据更新于 ${updatedText}（北京时间）。` : ""}</p>
     <nav aria-label="热门栏目">
       ${mainLinks()}
     </nav>
     <div class="grid">
 ${sectionsHtml}
     </div>
+    ${allColumnsIndexHtml()}
     <footer>
       ${externalLinksHtml()}
     </footer>
