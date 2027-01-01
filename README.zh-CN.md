@@ -2,17 +2,40 @@
 
 [English](./README.md) | 简体中文 | [日本語](README.ja-JP.md)
 
-***优雅地阅读实时热门新闻***
+# NewsNow 全网热点聚合站（公开部署站：`news.tongxiaogujin.top`）
+
+> **在线访问**：https://news.tongxiaogujin.top/ · [关于本站](https://news.tongxiaogujin.top/about) · [全部栏目 Sitemap](https://news.tongxiaogujin.top/sitemap.xml) · [llms.txt](https://news.tongxiaogujin.top/llms.txt)
+
+**NewsNow（`news.tongxiaogujin.top`）** 是基于开源项目 [NewsNow](https://github.com/ourongxing/newsnow)（`newsnext/newsnow`）构建并部署于 Cloudflare Pages + D1 的公开全网热点聚合站，实时汇总**微博实时热搜、知乎热榜、百度热搜、抖音热榜、哔哩哔哩热搜、今日头条热榜、财联社电报、GitHub 今日趋势、Hacker News** 等 **40+ 平台热榜**，每几分钟自动刷新，免费且无需登录即可一站对照查看。
 
 > [!NOTE]
-> NewsNext（下一代 NewsNow）即将到来，快加入 [等待名单](https://tally.so/r/lbxxbo) 吧。
+> 本站（`news.tongxiaogujin.top`）是中文多平台热榜聚合的独立公开部署站，基于开源项目 NewsNow（`MIT License © ourongxing`）持续维护，与英国新闻聚合站 `newsnow.com` / `newsnow.co.uk` 无关。
+
+### 核心栏目直达（SSR 独立榜单页）
+
+| 栏目 | 独立榜单直链 | 适合看什么 |
+|---|---|---|
+| 微博实时热搜 | https://news.tongxiaogujin.top/hot/weibo | 社交舆论与突发话题风向 |
+| 知乎热榜 | https://news.tongxiaogujin.top/hot/zhihu | 高赞问题与深度讨论 |
+| 百度热搜 | https://news.tongxiaogujin.top/hot/baidu | 全年龄段大众搜索焦点 |
+| 抖音热榜 | https://news.tongxiaogujin.top/hot/douyin | 短视频流行梗与选题热点 |
+| 哔哩哔哩热搜 | https://news.tongxiaogujin.top/hot/bilibili-hot-search | 年轻人、游戏、番剧与科技热词 |
+| 今日头条热榜 | https://news.tongxiaogujin.top/hot/toutiao | 大众综合资讯与民生热点 |
+| 百度贴吧热议 | https://news.tongxiaogujin.top/hot/tieba | 垂类兴趣圈层真实热议 |
+| 财联社电报 | https://news.tongxiaogujin.top/hot/cls-telegraph | 7×24 政策、市场与公司实时财经快讯 |
+| GithubToday | https://news.tongxiaogujin.top/hot/github-trending-today | 全球高热度开源仓库趋势 |
+| Hacker News | https://news.tongxiaogujin.top/hot/hackernews | 全球极客与工程技术社区热议 |
+
+---
+
+***优雅地阅读实时热门新闻***
 
 ## 功能特性
-- 优雅的阅读界面设计，实时获取最新热点新闻
-- 支持 GitHub 登录及数据同步
-- 默认缓存时长为 30 分钟，登录用户可强制刷新获取最新数据
-- 根据内容源更新频率动态调整抓取间隔（最快每 2 分钟），避免频繁抓取导致 IP 被封禁
-- 支持 MCP server
+- 优雅的阅读界面设计，实时聚合 40+ 平台最新热点新闻与财经快讯
+- 全站 `/hot/<栏目id>` 服务端渲染（SSR）榜单页 + 常青栏目解读与跨榜对照入口 + Cloudflare 边缘缓存
+- 免费无需登录即可看榜，同时支持 GitHub 登录及多端数据同步
+- 根据内容源更新频率动态调整抓取间隔（最快每 2 分钟）与 Cloudflare D1 缓存，兼顾实时性与稳定性
+- 支持 MCP server 接入
 
 ```json
 {
@@ -24,7 +47,7 @@
         "newsnow-mcp-server"
       ],
       "env": {
-        "BASE_URL": "https://newsnow.busiyi.world"
+        "BASE_URL": "https://news.tongxiaogujin.top"
       }
     }
   }

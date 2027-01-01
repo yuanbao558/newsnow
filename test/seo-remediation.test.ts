@@ -10,6 +10,7 @@ import {
   renderHomeSnapshot,
   renderHotPage,
 } from "../server/utils/hot-page"
+import { COLUMN_GUIDES } from "../server/utils/column-guides"
 
 const rootDir = resolve(__dirname, "..")
 
@@ -82,5 +83,38 @@ describe("newsNow Stage B SEO remediation", () => {
     expect(allColumnsIndexHtml()).not.toContain("href=\"/hot/taobao\"")
     expect(allColumnsIndexHtml()).not.toContain("href=\"/hot/pcbeta-windows11\"")
     expect(allColumnsIndexHtml()).not.toContain("href=\"/hot/freebuf\"")
+  })
+
+  it("provides distinct evergreen guides and FAQPage JSON-LD for all 10 core columns", () => {
+    const summaries = new Set<string>()
+    for (const id of MAIN_SOURCE_IDS) {
+      const guide = COLUMN_GUIDES[id]
+      expect(guide, `missing guide for ${id}`).toBeDefined()
+      expect(guide!.summary.length).toBeGreaterThanOrEqual(60)
+      expect(guide!.howToRead.length).toBeGreaterThanOrEqual(3)
+      expect(guide!.faqs.length).toBeGreaterThanOrEqual(3)
+      summaries.add(guide!.summary)
+
+      const html = renderHotPage({
+        id,
+        items: [{ id: "1", title: "示例热点", url: "https://example.com/1" }],
+        updatedTime: Date.now(),
+      })
+      expect(html).toContain("\"@type\":\"FAQPage\"")
+      expect(html).toContain(guide!.summary)
+      expect(html).toContain("常见问题")
+      expect(html).toContain("推荐对照栏目")
+    }
+    expect(summaries.size).toBe(MAIN_SOURCE_IDS.length)
+  })
+
+  it("binds news.tongxiaogujin.top in both README.md and README.zh-CN.md", () => {
+    for (const name of ["README.md", "README.zh-CN.md"]) {
+      const text = readFileSync(resolve(rootDir, name), "utf8")
+      expect(text).toContain("https://news.tongxiaogujin.top")
+      expect(text).toContain("https://news.tongxiaogujin.top/about")
+      expect(text).toContain("https://news.tongxiaogujin.top/hot/weibo")
+      expect(text).toContain("newsnow.com")
+    }
   })
 })
