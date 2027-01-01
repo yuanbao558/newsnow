@@ -97,7 +97,14 @@ const STYLE = `
   .empty { padding: 24px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
   section.about { margin-top: 32px; font-size: 15px; }
   section.about h2 { font-size: 20px; margin: 0 0 8px; }
-  section.about ul { margin: 0; padding-left: 20px; opacity: .9; }
+  section.about p { margin: 0 0 10px; opacity: .92; }
+  section.about ul { margin: 0 0 12px; padding-left: 20px; opacity: .9; }
+  section.about li { margin-bottom: 6px; }
+  section.faq { margin-top: 28px; font-size: 15px; }
+  section.faq h2 { font-size: 20px; margin: 0 0 10px; }
+  section.faq dl { margin: 0; }
+  section.faq dt { font-weight: 700; margin-top: 12px; }
+  section.faq dd { margin: 4px 0 0; opacity: .88; }
   .snapshot { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #f3e9ea; line-height: 1.6; }
   .snapshot a { color: #f3e9ea; text-decoration: none; }
   .snapshot a:hover { text-decoration: underline; }
@@ -230,8 +237,7 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
     ? ` · <a href="${escapeHtml(source.home)}" target="_blank" rel="noopener">${escapeHtml(source.name)}官网</a>`
     : ""
 
-  // Entity info (step 7): what this column is, where data comes from, how
-  // often it refreshes. All values come from shared/sources.json metadata.
+  // Entity info (step 7) + evergreen editorial guide for the 10 core columns.
   const columnLabel = source.column ? COLUMN_LABELS[source.column] : undefined
   const typeLabel = source.type === "realtime"
     ? "实时资讯流（按发布时间滚动更新）"
@@ -239,7 +245,46 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
       ? "热度榜单（按平台热度排名）"
       : "榜单（按平台排序）"
   const intervalMinutes = Math.round(source.interval / 60000)
-  const aboutHtml = `
+  const guide = COLUMN_GUIDES[id]
+
+  const faqSchema = guide?.faqs.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": guide.faqs.map(item => ({
+          "@type": "Question",
+          "name": item.q,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": item.a,
+          },
+        })),
+      }
+    : undefined
+
+  const compareLinks = guide?.compareIds
+    .filter(cid => cid !== id && sources[cid] && !sources[cid].redirect && !EXCLUDED_SEO_SOURCE_IDS.has(cid))
+    .map(cid => `<a href="/hot/${cid}">${escapeHtml(sourceLabel(sources[cid]))}</a>`)
+    .join(" · ")
+
+  const aboutHtml = guide
+    ? `
+    <section class="about">
+      <h2>关于${escapeHtml(label)}</h2>
+      <p>${escapeHtml(guide.summary)}</p>
+      <ul>
+${guide.howToRead.map(point => `        <li>${escapeHtml(point)}</li>`).join("\n")}
+        <li>数据说明：标题与排序来自${escapeHtml(source.name)}公开榜单${source.home ? `（<a href="${escapeHtml(source.home)}" target="_blank" rel="noopener">${escapeHtml(source.name)}官网</a>）` : ""}，约每 ${intervalMinutes} 分钟刷新一次，本页更新于 ${updatedText}（北京时间），版权归原平台所有。</li>
+      </ul>
+      ${compareLinks ? `<p>推荐对照栏目：${compareLinks} · <a href="/about">了解 NewsNow</a></p>` : ""}
+    </section>
+    <section class="faq">
+      <h2>${escapeHtml(label)}常见问题</h2>
+      <dl>
+${guide.faqs.map(item => `        <dt>${escapeHtml(item.q)}</dt>\n        <dd>${escapeHtml(item.a)}</dd>`).join("\n")}
+      </dl>
+    </section>`
+    : `
     <section class="about">
       <h2>关于${escapeHtml(label)}</h2>
       <ul>
@@ -268,6 +313,7 @@ export function renderHotPage({ id, items, updatedTime }: HotPageData): string {
   <link rel="icon" href="/favicon.png">
   <script type="application/ld+json">${jsonLd(itemList)}</script>
   <script type="application/ld+json">${jsonLd(breadcrumb)}</script>
+  ${faqSchema ? `<script type="application/ld+json">${jsonLd(faqSchema)}</script>` : ""}
   <style>${STYLE}</style>
 </head>
 <body>

@@ -2,19 +2,41 @@
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja-JP.md)
 
+# NewsNow Public Instance — `news.tongxiaogujin.top`
+
+> **Live Site**: https://news.tongxiaogujin.top/ · [About](https://news.tongxiaogujin.top/about) · [Sitemap](https://news.tongxiaogujin.top/sitemap.xml) · [llms.txt](https://news.tongxiaogujin.top/llms.txt)
+
+**NewsNow (`news.tongxiaogujin.top`)** is a free, no-login Chinese & global real-time trending news aggregator built on top of the open-source [NewsNow](https://github.com/ourongxing/newsnow) (`newsnext/newsnow`) project and deployed on Cloudflare Pages + D1. It aggregates **40+ live hot-lists** (Weibo, Zhihu, Baidu, Douyin, Bilibili, Toutiao, Tieba, CLS Telegraph, GitHub Trending, Hacker News, and more) refreshed every few minutes, with server-rendered `/hot/<id>` column pages and evergreen reading guides.
+
 > [!NOTE]
-> NewsNext, the next gen of NewsNow, is coming soon, join the [waitlist](https://tally.so/r/yPBBYg).
+> This site (`news.tongxiaogujin.top`) is an independent public Chinese hotspot aggregator deployment based on the open-source NewsNow codebase (`MIT License © ourongxing`). It is **not** affiliated with the UK news site `newsnow.com` / `newsnow.co.uk`.
+
+### Core Live Column Pages (SSR)
+
+| Column | Live URL | Focus |
+|---|---|---|
+| 微博实时热搜 (Weibo Hot Search) | https://news.tongxiaogujin.top/hot/weibo | Real-time social public opinion |
+| 知乎热榜 (Zhihu Hot) | https://news.tongxiaogujin.top/hot/zhihu | In-depth Q&A and discussions |
+| 百度热搜 (Baidu Hot) | https://news.tongxiaogujin.top/hot/baidu | Broad public search demand |
+| 抖音热榜 (Douyin Hot) | https://news.tongxiaogujin.top/hot/douyin | Short-video trends & topics |
+| 哔哩哔哩热搜 (Bilibili Hot Search) | https://news.tongxiaogujin.top/hot/bilibili-hot-search | Youth, gaming, anime & tech trends |
+| 今日头条热榜 (Toutiao Hot) | https://news.tongxiaogujin.top/hot/toutiao | Mainstream general news |
+| 百度贴吧热议 (Tieba Hot) | https://news.tongxiaogujin.top/hot/tieba | Niche interest communities |
+| 财联社电报 (CLS Telegraph) | https://news.tongxiaogujin.top/hot/cls-telegraph | 24/7 Chinese financial breaking wire |
+| GithubToday (GitHub Trending) | https://news.tongxiaogujin.top/hot/github-trending-today | Fast-rising open-source repositories |
+| Hacker News | https://news.tongxiaogujin.top/hot/hackernews | Global engineering & startup discussions |
+
+---
 
 **_Elegant reading of real-time and hottest news_**
 
 ## Features
 
 - Clean and elegant UI design for optimal reading experience
-- Real-time updates on trending news
-- GitHub OAuth login with data synchronization
-- 30-minute default cache duration (logged-in users can force refresh)
-- Adaptive scraping interval (minimum 2 minutes) based on source update frequency to optimize resource usage and prevent IP bans
-- support MCP server
+- Real-time updates on trending news with SSR column snapshots (`/hot/<id>`) and Cloudflare edge caching
+- Free to browse with no login required; optional GitHub OAuth login for preference sync
+- Adaptive scraping interval (minimum 2 minutes) with Cloudflare D1 caching
+- Compatible with MCP server
 
 ```json
 {
@@ -26,7 +48,7 @@ English | [简体中文](README.zh-CN.md) | [日本語](README.ja-JP.md)
         "newsnow-mcp-server"
       ],
       "env": {
-        "BASE_URL": "https://newsnow.busiyi.world"
+        "BASE_URL": "https://news.tongxiaogujin.top"
       }
     }
   }
