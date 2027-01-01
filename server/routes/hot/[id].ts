@@ -23,20 +23,28 @@ export default defineEventHandler(async (event) => {
   // Edge-cache the HTML for half the source interval (capped at 15 min) so
   // crawler hits do not amplify origin fetches beyond the D1 cache rules.
   const sMaxAge = Math.min(Math.floor(sources[id].interval / 2000), 900)
-  setResponseHeader(event, "cache-control", `public, max-age=60, s-maxage=${sMaxAge}`)
+  let hasItems = false
 
-  try {
-    const data = await getSourceData(id, { waitUntil: event.context.waitUntil })
-    return renderHotPage({
-      id,
-      items: data.items,
-      updatedTime: Number(data.updatedTime),
-    })
-  } catch (e) {
-    // Origin fetch failed with no cache: degrade to a 200 page with the
-    // column name and an "updating" note instead of a 500, so search
-    // engines do not drop the URL.
-    logger.error(e)
-    return renderHotPage({ id, items: [], updatedTime: Date.now() })
-  }
+  return await withEdgeCache(event, {
+    cacheControl: `public, max-age=60, s-maxage=${sMaxAge}`,
+    // Never pin empty fallback pages into edge cache.
+    shouldCache: () => hasItems,
+    render: async () => {
+      try {
+        const data = await getSourceData(id, { waitUntil: event.context.waitUntil })
+        hasItems = data.items.length > 0
+        return renderHotPage({
+          id,
+          items: data.items,
+          updatedTime: Number(data.updatedTime),
+        })
+      } catch (e) {
+        // Origin fetch failed with no cache: degrade to a 200 page with noindex
+        // and an "updating" note instead of a 500.
+        logger.error(e)
+        hasItems = false
+        return renderHotPage({ id, items: [], updatedTime: Date.now() })
+      }
+    },
+  })
 })

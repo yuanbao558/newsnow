@@ -45,7 +45,22 @@ export const CardWrapper = forwardRef<HTMLElement, ItemsProps>(({ id, isDragging
       }}
       {...props}
     >
-      {inView && <NewsCard id={id} setHandleRef={setHandleRef} />}
+      {inView
+        ? <NewsCard id={id} setHandleRef={setHandleRef} />
+        : (
+            <div className={$("flex justify-between mx-2 mt-0 mb-2 items-center")}>
+              <div className="flex gap-2 items-center">
+                <a
+                  className="text-xl font-bold"
+                  title={sources[id].desc}
+                  href={`/hot/${id}`}
+                >
+                  {sources[id].name}
+                </a>
+                {sources[id]?.title && <span className={$("text-sm", `color-${sources[id].color} bg-base op-80 bg-op-50! px-1 rounded`)}>{sources[id].title}</span>}
+              </div>
+            </div>
+          )}
     </div>
   )
 })
@@ -235,6 +250,7 @@ function NewsListHot({ id, items }: { id: SourceID, items: NewsItem[] }) {
         <a
           href={width < 768 ? item.mobileUrl || item.url : item.url}
           target="_blank"
+          rel={id === "taobao" ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"}
           key={item.id}
           title={item.extra?.hover}
           className={$(

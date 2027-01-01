@@ -38,11 +38,37 @@ const updatedSourceIds = [..._updatedSourceIds] as SourceID[]
 export const fixedColumnIds = ["focus", "hottest", "realtime", "updated"] as const satisfies Partial<ColumnID>[]
 export const hiddenColumns = Object.keys(columns).filter(id => !fixedColumnIds.includes(id as any)) as HiddenColumnID[]
 
+const PRIORITY_HOTTEST_IDS: SourceID[] = [
+  "weibo",
+  "zhihu",
+  "baidu",
+  "douyin",
+  "bilibili-hot-search",
+  "toutiao",
+  "tieba",
+  "thepaper",
+  "github-trending-today",
+  "hackernews",
+]
+
 function getSortedSourceIds(type: "hottest" | "realtime") {
   return typeSafeObjectEntries(sources)
     .filter(([, v]) => v.type === type && !v.redirect)
     .map(([k]) => k)
-    .sort((m, n) => (m === "taobao" ? -1 : n === "taobao" ? 1 : m.localeCompare(n)))
+    .sort((m, n) => {
+      // Push affiliate test board to the tail so mobile-first indexing and
+      // first-screen visitors see real news hot-lists first.
+      if (m === "taobao") return 1
+      if (n === "taobao") return -1
+      const mi = PRIORITY_HOTTEST_IDS.indexOf(m)
+      const ni = PRIORITY_HOTTEST_IDS.indexOf(n)
+      if (mi !== -1 || ni !== -1) {
+        if (mi === -1) return 1
+        if (ni === -1) return -1
+        return mi - ni
+      }
+      return m.localeCompare(n)
+    })
 }
 
 export const metadata: Metadata = typeSafeObjectFromEntries(typeSafeObjectEntries(columns).map(([k, v]) => {

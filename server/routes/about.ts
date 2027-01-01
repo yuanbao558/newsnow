@@ -101,6 +101,9 @@ const ABOUT_HTML = `<!DOCTYPE html>
     ul { margin: 0 0 12px; padding-left: 20px; }
     .lead { font-size: 17px; }
     .links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 16px; }
+    section.directory { margin-top: 24px; font-size: 14px; }
+    section.directory h2 { font-size: 20px; margin: 24px 0 8px; }
+    section.directory h3 { font-size: 15px; margin: 14px 0 6px; opacity: .8; }
     footer { margin-top: 40px; font-size: 14px; opacity: .85; }
   </style>
 </head>
@@ -124,6 +127,7 @@ const ABOUT_HTML = `<!DOCTYPE html>
       <a href="/">全部栏目（回首页）</a>
     </div>
     <p>完整栏目以站内导航为准，栏目清单见 <a href="/sitemap.xml">sitemap</a>。</p>
+    <!--ALL_COLUMNS_INDEX-->
 
     <h2>更新与数据说明</h2>
     <ul>
@@ -161,8 +165,9 @@ const ABOUT_HTML = `<!DOCTYPE html>
 </html>
 `
 
-export default defineEventHandler((event) => {
-  setResponseHeader(event, "content-type", "text/html; charset=utf-8")
-  setResponseHeader(event, "cache-control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400")
-  return ABOUT_HTML
+export default defineEventHandler(async (event) => {
+  return await withEdgeCache(event, {
+    cacheControl: "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
+    render: () => ABOUT_HTML.replace("<!--ALL_COLUMNS_INDEX-->", allColumnsIndexHtml()),
+  })
 })

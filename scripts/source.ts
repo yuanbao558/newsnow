@@ -151,15 +151,25 @@ try {
 }
 
 try {
-  // Sitemap: homepage + one server-rendered /hot/<id> page per displayable
-  // source (redirect aliases excluded). freebuf is excluded for now: its
-  // origin is WAF-blocked from Cloudflare, so its page would stay empty.
+  // Sitemap: homepage + /about + one server-rendered /hot/<id> page per healthy
+  // indexable source (redirect aliases excluded).
+  // - freebuf: WAF-blocked from Cloudflare (empty page)
+  // - pcbeta-windows11: anti-bot challenge timeout >5s / 0 items from Cloudflare
+  // - taobao: static wx-filed affiliate test list (pending website ICP filing; noindex)
   const SITE_ORIGIN = "https://news.tongxiaogujin.top"
   const MAIN_SOURCE_IDS = new Set([
-    "taobao", "weibo", "zhihu", "baidu", "douyin", "bilibili-hot-search",
-    "toutiao", "tieba", "cls-telegraph", "github-trending-today",
+    "weibo",
+    "zhihu",
+    "baidu",
+    "douyin",
+    "bilibili-hot-search",
+    "toutiao",
+    "tieba",
+    "cls-telegraph",
+    "github-trending-today",
+    "hackernews",
   ])
-  const EXCLUDED_SOURCE_IDS = new Set(["freebuf"])
+  const EXCLUDED_SOURCE_IDS = new Set(["freebuf", "pcbeta-windows11", "taobao"])
   const lastmod = new Date().toISOString().slice(0, 10)
   const urls = [
     { loc: `${SITE_ORIGIN}/`, changefreq: "always", priority: "1.0" },
